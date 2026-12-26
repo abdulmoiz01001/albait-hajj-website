@@ -1,8 +1,9 @@
+import Link from 'next/link';
 import Image from 'next/image';
 
 export default function BrandMark({ className = '', onClick }) {
   return (
-    <a href="#home" className={`brand ${className}`.trim()} onClick={onClick}>
+    <Link href="/#home" className={`brand ${className}`.trim()} onClick={onClick}>
       <span className="brand-mark">
         <Image
           src="/images/kaaba-dawn.png"
@@ -17,6 +18,6 @@ export default function BrandMark({ className = '', onClick }) {
         Al Bait Guests
         <small>PILGRIMAGE SERVICES</small>
       </span>
-    </a>
+    </Link>
   );
 }

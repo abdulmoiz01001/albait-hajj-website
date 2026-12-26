@@ -25,14 +25,14 @@ export function getWhatsAppUrl(
 }
 
 export const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'Packages', href: '#packages' },
-  { label: 'Journey', href: '#journey' },
-  { label: 'Hotels', href: '#hotels' },
-  { label: 'Calculator', href: '#calculator' },
-  { label: 'Reviews', href: '#reviews' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', href: '/#home' },
+  { label: 'Packages', href: '/#packages' },
+  { label: 'Journey', href: '/#journey' },
+  { label: 'Hotels', href: '/#hotels' },
+  { label: 'Calculator', href: '/#calculator' },
+  { label: 'Reviews', href: '/#reviews' },
+  { label: 'About', href: '/#about' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
 export const heroSlides = [

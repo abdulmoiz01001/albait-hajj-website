@@ -1,0 +1,31 @@
+{
+  "name": "Al Bait Guests — Hajj 2027 & Pilgrim Guide",
+  "short_name": "Al Bait Hajj",
+  "description": "Hajj 2027 packages, Makkah & Madinah hotel maps, Manasik Duas, prayer times, Arabic emergency card, and offline pilgrim tools.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#21032e",
+  "theme_color": "#5b0b70",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

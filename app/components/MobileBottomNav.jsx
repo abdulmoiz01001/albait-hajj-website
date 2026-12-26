@@ -1,23 +1,32 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Home, LayoutGrid, Calculator, Info, Phone } from 'lucide-react';
+import { Home, LayoutGrid, Calculator, Compass, Phone } from 'lucide-react';
 
 const navItems = [
-  { id: 'home', label: 'Home', href: '#home', icon: Home },
-  { id: 'packages', label: 'Packages', href: '#packages', icon: LayoutGrid },
-  { id: 'calculator', label: 'Calculator', href: '#calculator', icon: Calculator, center: true },
-  { id: 'about', label: 'About', href: '#about', icon: Info },
-  { id: 'contact', label: 'Contact', href: '#contact', icon: Phone },
+  { id: 'home', label: 'Home', href: '/#home', icon: Home },
+  { id: 'packages', label: 'Packages', href: '/#packages', icon: LayoutGrid },
+  { id: 'calculator', label: 'Calculator', href: '/#calculator', icon: Calculator, center: true },
+  { id: 'hajj-guide', label: 'Hajj Guide', href: '/hajj-guide', icon: Compass },
+  { id: 'contact', label: 'Contact', href: '/#contact', icon: Phone },
 ];
 
 export default function MobileBottomNav() {
+  const pathname = usePathname();
   const [activeId, setActiveId] = useState('home');
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
+    if (pathname?.startsWith('/hajj-guide')) {
+      setActiveId('hajj-guide');
+      return;
+    }
+
     const sections = navItems
+      .filter((item) => item.id !== 'hajj-guide')
       .map((item) => document.getElementById(item.id))
       .filter(Boolean);
 
@@ -37,20 +46,17 @@ export default function MobileBottomNav() {
 
     sections.forEach((sec) => observer.observe(sec));
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   return (
-    <nav
-      className="mobile-bottom-nav"
-      aria-label="Mobile bottom navigation"
-    >
+    <nav className="mobile-bottom-nav" aria-label="Mobile bottom navigation">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = activeId === item.id;
 
         if (item.center) {
           return (
-            <a
+            <Link
               key={item.id}
               href={item.href}
               className={`mbn-item mbn-item--center ${isActive ? 'is-active' : ''}`}
@@ -81,12 +87,12 @@ export default function MobileBottomNav() {
                 <Icon size={22} strokeWidth={2.1} aria-hidden="true" />
               </motion.span>
               <span className="mbn-label mbn-label--center">{item.label}</span>
-            </a>
+            </Link>
           );
         }
 
         return (
-          <a
+          <Link
             key={item.id}
             href={item.href}
             className={`mbn-item ${isActive ? 'is-active' : ''}`}
@@ -96,7 +102,7 @@ export default function MobileBottomNav() {
               <Icon size={19} strokeWidth={isActive ? 2.2 : 1.85} />
             </span>
             <span className="mbn-label">{item.label}</span>
-          </a>
+          </Link>
         );
       })}
     </nav>

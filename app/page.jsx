@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -15,16 +15,10 @@ import {
   ArrowRight,
   MapPinned,
 } from 'lucide-react';
-import Header from './components/Header';
-import Loader from './components/Loader';
 import IconBadge from './components/IconBadge';
-import BrandMark from './components/BrandMark';
 import PackageCard from './components/PackageCard';
 import PackageModal from './components/PackageModal';
 import HotelModal from './components/HotelModal';
-import Chatbot from './components/Chatbot';
-import MobileBottomNav from './components/MobileBottomNav';
-import WhatsAppIcon from './components/WhatsAppIcon';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import {
   PHONE_DISPLAY,
@@ -44,18 +38,12 @@ import {
 } from './data/siteData';
 
 export default function Home() {
-  const [done, setDone] = useState(false);
   const [active, setActive] = useState(0);
   const [pkg, setPkg] = useState('B5200');
   const [room, setRoom] = useState('triple');
   const [people, setPeople] = useState(2);
   const [detail, setDetail] = useState(null);
   const [selectedHotel, setSelectedHotel] = useState(null);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDone(true), 2000);
-    return () => clearTimeout(timer);
-  }, []);
 
   useScrollReveal();
 
@@ -64,9 +52,6 @@ export default function Home() {
 
   return (
     <>
-      <Loader done={done} />
-      <Header />
-
       <main>
         <section className="hero" id="home">
           <div className="container hero-container">
@@ -572,86 +557,6 @@ export default function Home() {
           </div>
         </section>
       </main>
-
-      <footer className="footer">
-        <div className="container">
-          <div className="footer-grid">
-            <div>
-              <BrandMark className="footer-brand" />
-              <p className="footer-desc">
-                Hajj 2027 package information, hotel highlights and direct enquiry
-                support.
-              </p>
-            </div>
-
-            <div>
-              <h4>Quick Links</h4>
-              <div className="footer-links">
-                <a href="#packages">Hajj Packages</a>
-                <a href="#hotels">Hotels</a>
-                <a href="#calculator">Price Calculator</a>
-                <a href="#about">About Us</a>
-              </div>
-            </div>
-
-            <div>
-              <h4>Contact</h4>
-              <p className="footer-contact-text">
-                Brother Yasser
-                <br />
-                {PHONE_DISPLAY}
-                <br />
-                Hong Kong
-              </p>
-              <a
-                className="footer-channel"
-                href={getWhatsAppUrl()}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <IconBadge icon={MessageCircle} variant="dark-circle" size="sm" />
-                <span>WhatsApp enquiry →</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="footer-bottom">
-            <span>© 2026 Al Bait Guests. All rights reserved.</span>
-            <span>
-              Prices exclude flights · Dates subject to official Hajj calendar and
-              confirmation.
-            </span>
-          </div>
-        </div>
-      </footer>
-
-      <a
-        className="floating-calc"
-        href="#calculator"
-        aria-label="Calculate your package total"
-      >
-        <span className="floating-calc-icon" aria-hidden="true">
-          <Calculator size={17} />
-        </span>
-        <span className="floating-calc-text">
-          <b>Calculate</b>
-          <small>your package</small>
-        </span>
-      </a>
-
-      <a
-        className="floating-wa"
-        href={getWhatsAppUrl()}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Chat on WhatsApp"
-        title="Chat on WhatsApp"
-      >
-        <WhatsAppIcon size={26} />
-      </a>
-
-      <Chatbot />
-      <MobileBottomNav />
 
       <PackageModal detail={detail} onClose={() => setDetail(null)} />
       <HotelModal hotel={selectedHotel} onClose={() => setSelectedHotel(null)} />

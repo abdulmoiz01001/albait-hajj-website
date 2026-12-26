@@ -1,5 +1,6 @@
 import localFont from 'next/font/local';
 import './globals.css';
+import SiteChrome from './components/SiteChrome';
 
 const sans = localFont({
   src: './fonts/plus-jakarta-sans-latin.woff2',
@@ -76,6 +77,7 @@ export const metadata = {
     description: siteDescription,
     images: ['/images/og-kaaba.jpg'],
   },
+  manifest: '/manifest.webmanifest',
   icons: {
     icon: [{ url: '/icon.png', type: 'image/png', sizes: '128x128' }],
     apple: [{ url: '/apple-icon.png', type: 'image/png', sizes: '180x180' }],
@@ -86,7 +88,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${sans.variable} ${amiri.variable}`}>
-      <body>{children}</body>
+      <body>
+        <SiteChrome>{children}</SiteChrome>
+      </body>
     </html>
   );
 }
