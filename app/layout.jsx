@@ -1,16 +1,27 @@
-import { Plus_Jakarta_Sans, Amiri } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const sans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+const sans = localFont({
+  src: './fonts/plus-jakarta-sans-latin.woff2',
+  weight: '400 800',
+  style: 'normal',
   variable: '--font-sans',
   display: 'swap',
 });
 
-const amiri = Amiri({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '700'],
+const amiri = localFont({
+  src: [
+    {
+      path: './fonts/amiri-400-arabic.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: './fonts/amiri-700-arabic.woff2',
+      weight: '700',
+      style: 'normal',
+    },
+  ],
   variable: '--font-arabic',
   display: 'swap',
 });
