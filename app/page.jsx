@@ -24,6 +24,8 @@ import PackageModal from './components/PackageModal';
 import HotelModal from './components/HotelModal';
 import Chatbot from './components/Chatbot';
 import MobileBottomNav from './components/MobileBottomNav';
+import WhatsAppIcon from './components/WhatsAppIcon';
+import { useScrollReveal } from './hooks/useScrollReveal';
 import {
   PHONE_DISPLAY,
   aboutBadges,
@@ -54,6 +56,8 @@ export default function Home() {
     const timer = setTimeout(() => setDone(true), 2000);
     return () => clearTimeout(timer);
   }, []);
+
+  useScrollReveal();
 
   const chosen = packages.find((item) => item.code === pkg) || packages[2];
   const total = useMemo(() => chosen[room] * people, [chosen, room, people]);
@@ -130,7 +134,7 @@ export default function Home() {
         </section>
 
         <div className="container">
-          <div className="strip">
+          <div className="strip" data-reveal="">
             {trustHighlights.map((item) => (
               <div key={item.title} className="strip-item">
                 <IconBadge icon={item.icon} variant="square" size="md" />
@@ -145,12 +149,14 @@ export default function Home() {
 
         <section className="section" id="packages">
           <div className="container">
-            <span className="eyebrow eyebrow--center">Find your package</span>
-            <h2 className="section-title">Hajj 2027 Packages</h2>
-            <p className="section-sub">
-              Compare the package codes, stay durations and room-based prices. Select any
-              package to read its details or ask us on WhatsApp.
-            </p>
+            <div data-reveal="">
+              <span className="eyebrow eyebrow--center">Find your package</span>
+              <h2 className="section-title">Hajj 2027 Packages</h2>
+              <p className="section-sub">
+                Compare the package codes, stay durations and room-based prices. Select any
+                package to read its details or ask us on WhatsApp.
+              </p>
+            </div>
 
             <div className="package-grid">
               {packages.map((item, index) => (
@@ -173,14 +179,21 @@ export default function Home() {
 
         <section className="section section--tinted section--compact">
           <div className="container">
-            <h2 className="section-title">What Your Package Includes</h2>
-            <p className="section-sub">
-              The services displayed across the supplied package information.
-            </p>
+            <div data-reveal="">
+              <h2 className="section-title">What Your Package Includes</h2>
+              <p className="section-sub">
+                The services displayed across the supplied package information.
+              </p>
+            </div>
 
             <div className="includes">
-              {services.map(({ icon, title, sub }) => (
-                <div className="include-item" key={title}>
+              {services.map(({ icon, title, sub }, index) => (
+                <div
+                  className="include-item"
+                  key={title}
+                  data-reveal=""
+                  style={{ '--reveal-delay': `${index * 55}ms` }}
+                >
                   <IconBadge icon={icon} variant="circle" size="xl" />
                   <span className="include-title">{title}</span>
                   <span className="include-sub">{sub}</span>
@@ -192,16 +205,23 @@ export default function Home() {
 
         <section className="section section--tinted section--compact" id="journey">
           <div className="container">
-            <span className="eyebrow eyebrow--center">A simple overview</span>
-            <h2 className="section-title">Your Hajj Journey</h2>
-            <p className="section-sub">
-              A general visual guide to the main locations mentioned in the package
-              itineraries. The exact order and dates vary by package.
-            </p>
+            <div data-reveal="">
+              <span className="eyebrow eyebrow--center">A simple overview</span>
+              <h2 className="section-title">Your Hajj Journey</h2>
+              <p className="section-sub">
+                A general visual guide to the main locations mentioned in the package
+                itineraries. The exact order and dates vary by package.
+              </p>
+            </div>
 
             <div className="journey-grid">
-              {journeyStops.map((stop) => (
-                <article key={stop.title} className="journey-card">
+              {journeyStops.map((stop, index) => (
+                <article
+                  key={stop.title}
+                  className="journey-card"
+                  data-reveal=""
+                  style={{ '--reveal-delay': `${index * 65}ms` }}
+                >
                   <IconBadge icon={stop.icon} variant="square" size="lg" />
                   <h3>{stop.title}</h3>
                   <p>{stop.description}</p>
@@ -213,15 +233,22 @@ export default function Home() {
 
         <section className="section" id="how-it-works">
           <div className="container">
-            <span className="eyebrow eyebrow--center">Getting started</span>
-            <h2 className="section-title">How to Enquire &amp; Book</h2>
-            <p className="section-sub">
-              A straightforward way to discuss the package before making a booking.
-            </p>
+            <div data-reveal="">
+              <span className="eyebrow eyebrow--center">Getting started</span>
+              <h2 className="section-title">How to Enquire &amp; Book</h2>
+              <p className="section-sub">
+                A straightforward way to discuss the package before making a booking.
+              </p>
+            </div>
 
             <div className="steps-grid">
-              {bookingSteps.map((item) => (
-                <article key={item.step} className="step-card">
+              {bookingSteps.map((item, index) => (
+                <article
+                  key={item.step}
+                  className="step-card"
+                  data-reveal=""
+                  style={{ '--reveal-delay': `${index * 70}ms` }}
+                >
                   <span className="tag">{item.step}</span>
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>
@@ -233,19 +260,22 @@ export default function Home() {
 
         <section className="section" id="hotels">
           <div className="container">
-            <span className="eyebrow eyebrow--center">Stay close to the holy sites</span>
-            <h2 className="section-title">Hotel Highlights</h2>
-            <p className="section-sub">
-              Hotel names and walking-distance notes are taken from the package artwork.
-              Exact allocation depends on the selected package.
-            </p>
+            <div data-reveal="">
+              <span className="eyebrow eyebrow--center">Stay close to the holy sites</span>
+              <h2 className="section-title">Hotel Highlights</h2>
+              <p className="section-sub">
+                Hotel names and walking-distance notes are taken from the package artwork.
+                Exact allocation depends on the selected package.
+              </p>
+            </div>
 
             <div className="hotel-grid">
-              {hotels.map((hotel) => (
-                <motion.article
+              {hotels.map((hotel, index) => (
+                <article
                   key={hotel.name}
                   className="hotel-card hotel-card--interactive"
-                  whileHover={{ y: -4 }}
+                  data-reveal="scale"
+                  style={{ '--reveal-delay': `${index * 65}ms` }}
                   role="button"
                   tabIndex={0}
                   aria-label={`Open details, distance and Google Map for ${hotel.name}`}
@@ -261,15 +291,11 @@ export default function Home() {
                     <Image
                       src={hotel.img}
                       alt={hotel.name}
-                      fill
+                      width={1024}
+                      height={768}
                       loading="eager"
                       sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
                       className="hotel-img"
-                      style={{
-                        objectPosition: hotel.cropPosition,
-                        transform: `scale(${hotel.cropScale})`,
-                        transformOrigin: hotel.cropOrigin,
-                      }}
                     />
                   </div>
                   <div className="hotel-body">
@@ -283,7 +309,7 @@ export default function Home() {
                       <ArrowRight size={14} aria-hidden="true" />
                     </span>
                   </div>
-                </motion.article>
+                </article>
               ))}
             </div>
           </div>
@@ -291,7 +317,7 @@ export default function Home() {
 
         <section className="section calc-section" id="calculator">
           <div className="container">
-            <div className="calc">
+            <div className="calc" data-reveal="scale">
               <div className="calc-main">
                 <div className="calc-head">
                   <IconBadge icon={Calculator} variant="square" size="md" />
@@ -385,15 +411,22 @@ export default function Home() {
 
         <section className="section section--tinted" id="reviews">
           <div className="container">
-            <h2 className="section-title">Guest Reviews</h2>
-            <p className="section-sub">
-              We value every pilgrim&apos;s experience. Verified guest reviews will be
-              added here when supplied by the business.
-            </p>
+            <div data-reveal="">
+              <h2 className="section-title">Guest Reviews</h2>
+              <p className="section-sub">
+                We value every pilgrim&apos;s experience. Verified guest reviews will be
+                added here when supplied by the business.
+              </p>
+            </div>
 
             <div className="review-grid">
-              {reviewPlaceholders.map((review) => (
-                <article key={review.label} className="review">
+              {reviewPlaceholders.map((review, index) => (
+                <article
+                  key={review.label}
+                  className="review"
+                  data-reveal=""
+                  style={{ '--reveal-delay': `${index * 70}ms` }}
+                >
                   <div className="review-stars" aria-label="5 out of 5 stars">
                     {Array.from({ length: 5 }).map((_, idx) => (
                       <Star
@@ -416,7 +449,7 @@ export default function Home() {
 
         <section className="section" id="about">
           <div className="container about-grid">
-            <div>
+            <div data-reveal="">
               <span className="eyebrow">A little about us</span>
               <h2 className="section-title section-title--left">
                 About Al Bait Guests
@@ -436,7 +469,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="about-card">
+            <div className="about-card" data-reveal="" style={{ '--reveal-delay': '80ms' }}>
               <h3>Plan with clear information</h3>
               <p>
                 Package prices, hotels and dates on this website are based on the supplied
@@ -457,7 +490,7 @@ export default function Home() {
 
         <section className="section section--tinted" id="contact">
           <div className="container contact-grid">
-            <div>
+            <div data-reveal="">
               <span className="eyebrow">We&apos;re here to help</span>
               <h2 className="section-title section-title--left">Contact Us</h2>
               <p className="contact-lead">
@@ -499,6 +532,8 @@ export default function Home() {
 
             <form
               className="about-card contact-form"
+              data-reveal=""
+              style={{ '--reveal-delay': '80ms' }}
               onSubmit={(e) => {
                 e.preventDefault();
                 const form = new FormData(e.currentTarget);
@@ -609,9 +644,10 @@ export default function Home() {
         href={getWhatsAppUrl()}
         target="_blank"
         rel="noreferrer"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp"
       >
-        <MessageCircle size={20} aria-hidden="true" />
-        <span>Contact Us</span>
+        <WhatsAppIcon size={26} />
       </a>
 
       <Chatbot />

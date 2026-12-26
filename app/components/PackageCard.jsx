@@ -1,19 +1,18 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { Moon, CalendarDays, Hotel, ArrowRight, Star } from 'lucide-react';
+import { Moon, CalendarDays, Hotel, Star } from 'lucide-react';
 import IconBadge from './IconBadge';
+import WhatsAppIcon from './WhatsAppIcon';
 import { formatSar } from '../data/siteData';
 
 export default function PackageCard({ pkg, onSelect, index }) {
   const lowestRate = Math.min(pkg.double, pkg.triple, pkg.quad);
 
   return (
-    <motion.article
+    <article
       className="package-card"
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: index * 0.04 }}
+      data-reveal=""
+      style={{ '--reveal-delay': `${index * 60}ms` }}
     >
       <div className="package-top">
         <div className="package-heading">
@@ -67,9 +66,9 @@ export default function PackageCard({ pkg, onSelect, index }) {
           aria-label={`View details for ${pkg.code}`}
           onClick={() => onSelect(pkg)}
         >
-          <ArrowRight size={17} aria-hidden="true" />
+          <WhatsAppIcon size={19} />
         </button>
       </div>
-    </motion.article>
+    </article>
   );
 }

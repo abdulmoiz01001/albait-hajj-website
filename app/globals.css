@@ -56,6 +56,35 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Global Purple Scrollbar (WebKit) */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--color-surface-tint);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--color-secondary) 0%, var(--color-primary) 100%);
+  border-radius: 9999px;
+  border: 2px solid var(--color-surface-tint);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #8e1da6 0%, var(--color-primary-dark) 100%);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background: var(--color-primary-deep);
+}
+
+*::-webkit-scrollbar-corner {
+  background: var(--color-surface-tint);
+}
+
 button,
 input,
 select,
@@ -753,21 +782,23 @@ button {
 }
 
 .pricebar-btn {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border: 0;
   border-radius: 50%;
-  background: #ffffff;
-  color: var(--color-primary);
+  background: #1fa968;
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.2s ease;
+  box-shadow: 0 4px 12px rgba(20, 125, 75, 0.35);
+  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .pricebar-btn:hover {
-  transform: translateX(2px);
+  transform: scale(1.06);
+  background: #19945a;
 }
 
 /* Package Inclusions (5 symmetric columns) */
@@ -917,13 +948,16 @@ button {
 .hotel-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 2.15 / 1;
+  height: 280px;
   overflow: hidden;
   background: var(--color-surface-card);
 }
 
 .hotel-img {
-  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
 }
 
 .hotel-body {
@@ -1424,18 +1458,25 @@ button {
   bottom: 20px;
   z-index: 35;
   border: 0;
-  border-radius: var(--radius-pill);
-  min-height: 48px;
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
   background: #1fa968;
   color: #ffffff;
-  padding: 0 18px;
+  padding: 0;
   display: inline-flex;
-  gap: 9px;
   align-items: center;
-  font-size: 14px;
-  font-weight: 800;
+  justify-content: center;
   text-decoration: none;
   box-shadow: 0 12px 28px rgba(20, 125, 75, 0.34);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.floating-wa:hover,
+.floating-wa:focus-visible {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 14px 30px rgba(20, 125, 75, 0.44);
+  outline: none;
 }
 
 /* Mobile App-Style Bottom Navigation Bar */
@@ -1672,7 +1713,7 @@ button {
 .hotel-modal-photo {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: 150px;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -1817,18 +1858,20 @@ button {
 .hotel-mini-frame {
   position: relative;
   width: 100%;
-  height: 175px;
+  height: 210px;
   background: #efe8f2;
 }
 
 .hotel-mini-frame iframe,
 .hotel-full-frame iframe {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 1;
   width: 100%;
   height: 100%;
   border: 0;
   display: block;
+  border-radius: inherit;
 }
 
 .map-loading-hint {
@@ -1845,8 +1888,39 @@ button {
 
 .hotel-modal-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hotel-modal-actions .btn {
+  padding: 0 14px;
+  font-size: 13.5px;
+}
+
+.btn-route-blink {
+  background: linear-gradient(135deg, #5b186d 0%, #9b30b3 100%);
+  color: #ffffff;
+  border: 2px solid #e8c36f;
+  box-shadow: 0 0 0 0 rgba(232, 195, 111, 0.75);
+  animation: routeBlink 1.35s ease-in-out infinite;
+}
+
+.btn-route-blink:hover {
+  filter: brightness(1.08);
+}
+
+@keyframes routeBlink {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(232, 195, 111, 0.8), 0 8px 20px rgba(91, 24, 109, 0.32);
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    box-shadow: 0 0 0 8px rgba(232, 195, 111, 0), 0 10px 24px rgba(212, 167, 68, 0.55);
+    transform: scale(1.02);
+  }
 }
 
 .hotel-map-expanded {
@@ -1902,9 +1976,8 @@ button {
 .hotel-full-frame {
   position: relative;
   width: 100%;
-  height: min(460px, 55vh);
+  height: min(460px, 58vh);
   border-radius: 16px;
-  overflow: hidden;
   border: 1px solid var(--color-border);
   background: #efe8f2;
 }
@@ -1956,7 +2029,7 @@ button {
 .loader-media {
   position: relative;
   width: 100%;
-  height: 190px;
+  height: min(340px, 44vh);
   border-radius: var(--radius-card);
   border: 2px solid var(--color-gold);
   overflow: hidden;
@@ -1964,6 +2037,7 @@ button {
 
 .loader-img {
   object-fit: cover;
+  object-position: center 45%;
 }
 
 .bismillah {
@@ -2140,9 +2214,9 @@ button {
   .floating-wa {
     right: 12px;
     bottom: 84px;
-    min-height: 42px;
-    padding: 0 14px;
-    font-size: 12.5px;
+    width: 48px;
+    height: 48px;
+    padding: 0;
   }
 
   .mobile-bottom-nav {
@@ -2262,6 +2336,14 @@ button {
     flex: 0 1 100%;
   }
 
+  .hotel-media {
+    height: 265px;
+  }
+
+  .hotel-modal-photo {
+    height: 220px;
+  }
+
   .calc {
     padding: 20px;
   }
@@ -2289,6 +2371,43 @@ button {
   }
 }
 
+/* GPU-Composited Scroll Reveal */
+.reveal-enabled [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+.reveal-enabled [data-reveal='scale'] {
+  transform: translate3d(0, 16px, 0) scale(0.975);
+}
+
+.reveal-enabled [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.reveal-enabled [data-reveal].hotel-card--interactive {
+  transition:
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.hotel-card--interactive:hover,
+.hotel-card--interactive:focus-visible,
+.reveal-enabled [data-reveal].hotel-card--interactive.is-revealed:hover,
+.reveal-enabled [data-reveal].hotel-card--interactive.is-revealed:focus-visible {
+  transform: translate3d(0, -4px, 0);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2296,5 +2415,10 @@ button {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .reveal-enabled [data-reveal] {
+    opacity: 1;
+    transform: none;
   }
 }

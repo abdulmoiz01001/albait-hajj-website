@@ -13,6 +13,7 @@ import {
   ExternalLink,
   MessageCircle,
   Map,
+  Route,
 } from 'lucide-react';
 import IconBadge from './IconBadge';
 import { getWhatsAppUrl } from '../data/siteData';
@@ -20,12 +21,16 @@ import { getWhatsAppUrl } from '../data/siteData';
 export default function HotelModal({ hotel, onClose }) {
   const [mapExpanded, setMapExpanded] = useState(false);
   const [mapMode, setMapMode] = useState('hotel'); // 'hotel' | 'route'
-  const [satellite, setSatellite] = useState(false);
+  const [satellite, setSatellite] = useState(true);
+  const [miniLoaded, setMiniLoaded] = useState(false);
+  const [fullLoaded, setFullLoaded] = useState(false);
 
   useEffect(() => {
     setMapExpanded(false);
     setMapMode('hotel');
-    setSatellite(false);
+    setSatellite(true);
+    setMiniLoaded(false);
+    setFullLoaded(false);
   }, [hotel]);
 
   useEffect(() => {
@@ -40,16 +45,25 @@ export default function HotelModal({ hotel, onClose }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [hotel, mapExpanded, onClose]);
 
+  useEffect(() => {
+    setFullLoaded(false);
+  }, [hotel, mapMode, satellite, mapExpanded]);
+
+  useEffect(() => {
+    setMiniLoaded(false);
+  }, [hotel, satellite]);
+
   if (!hotel) {
     return <AnimatePresence />;
   }
 
   const mapType = satellite ? 'k' : 'm';
-  const hotelPinUrl = `https://maps.google.com/maps?q=${encodeURIComponent(
+  const hotelPinUrl = `https://www.google.com/maps?q=${encodeURIComponent(
     hotel.mapQuery
   )}&ll=${hotel.lat},${hotel.lng}&t=${mapType}&z=16&output=embed`;
-  const routeEmbedUrl = `https://maps.google.com/maps?saddr=${hotel.lat},${hotel.lng}&daddr=${hotel.holyLat},${hotel.holyLng}&dirflg=w&t=${mapType}&output=embed`;
+  const routeEmbedUrl = `https://www.google.com/maps?saddr=${hotel.lat},${hotel.lng}&daddr=${hotel.holyLat},${hotel.holyLng}&dirflg=w&t=${mapType}&output=embed`;
   const externalMapUrl = `https://www.google.com/maps/dir/?api=1&origin=${hotel.lat},${hotel.lng}&destination=${hotel.holyLat},${hotel.holyLng}&travelmode=walking`;
+  const activeFullMapUrl = mapMode === 'route' ? routeEmbedUrl : hotelPinUrl;
 
   return (
     <AnimatePresence>
@@ -65,10 +79,10 @@ export default function HotelModal({ hotel, onClose }) {
       >
         <motion.div
           className={`modal-card hotel-modal-card ${mapExpanded ? 'is-map-expanded' : ''}`}
-          initial={{ y: 20, scale: 0.97 }}
-          animate={{ y: 0, scale: 1 }}
-          exit={{ y: 20, scale: 0.97 }}
-          transition={{ duration: 0.22 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="modal-header">
@@ -97,14 +111,10 @@ export default function HotelModal({ hotel, onClose }) {
                   <Image
                     src={hotel.img}
                     alt={hotel.name}
-                    fill
+                    width={1024}
+                    height={768}
                     sizes="(max-width: 640px) 100vw, 240px"
                     className="hotel-img"
-                    style={{
-                      objectPosition: hotel.cropPosition,
-                      transform: `scale(${hotel.cropScale})`,
-                      transformOrigin: hotel.cropOrigin,
-                    }}
                   />
                 </div>
                 <div className="hotel-modal-summary">
@@ -160,19 +170,24 @@ export default function HotelModal({ hotel, onClose }) {
               <div className="hotel-mini-map">
                 <div className="hotel-mini-map-head">
                   <span>
-                    Location Preview ({hotel.lat.toFixed(4)}° N, {hotel.lng.toFixed(4)}° E)
+                    Satellite Preview ({hotel.lat.toFixed(4)}° N, {hotel.lng.toFixed(4)}° E)
                   </span>
                   <span>{hotel.city}</span>
                 </div>
                 <div className="hotel-mini-frame">
-                  <span className="map-loading-hint" aria-hidden="true">
-                    Loading Google Map…
-                  </span>
+                  {!miniLoaded && (
+                    <span className="map-loading-hint" aria-hidden="true">
+                      Loading Google Map…
+                    </span>
+                  )}
                   <iframe
+                    key={hotelPinUrl}
                     title={`${hotel.name} location map preview`}
                     src={hotelPinUrl}
+                    loading="eager"
                     referrerPolicy="no-referrer-when-downgrade"
                     allowFullScreen
+                    onLoad={() => setMiniLoaded(true)}
                   />
                 </div>
               </div>
@@ -181,10 +196,24 @@ export default function HotelModal({ hotel, onClose }) {
                 <button
                   type="button"
                   className="btn btn-purple"
-                  onClick={() => setMapExpanded(true)}
+                  onClick={() => {
+                    setMapMode('hotel');
+                    setMapExpanded(true);
+                  }}
                 >
                   <Map size={17} aria-hidden="true" />
                   <span>Google Map</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-route-blink"
+                  onClick={() => {
+                    setMapMode('route');
+                    setMapExpanded(true);
+                  }}
+                >
+                  <Route size={17} aria-hidden="true" />
+                  <span>Route</span>
                 </button>
                 <a
                   className="btn btn-gold"
@@ -229,22 +258,34 @@ export default function HotelModal({ hotel, onClose }) {
                   <button
                     type="button"
                     className={`map-chip ${satellite ? 'active' : ''}`}
-                    onClick={() => setSatellite((s) => !s)}
+                    onClick={() => setSatellite(true)}
                   >
-                    {satellite ? 'Map View' : 'Satellite'}
+                    Satellite
+                  </button>
+                  <button
+                    type="button"
+                    className={`map-chip ${!satellite ? 'active' : ''}`}
+                    onClick={() => setSatellite(false)}
+                  >
+                    Map View
                   </button>
                 </div>
               </div>
 
               <div className="hotel-full-frame">
-                <span className="map-loading-hint" aria-hidden="true">
-                  Loading Google Map…
-                </span>
+                {!fullLoaded && (
+                  <span className="map-loading-hint" aria-hidden="true">
+                    Loading Google Map…
+                  </span>
+                )}
                 <iframe
+                  key={activeFullMapUrl}
                   title={`${hotel.name} interactive Google Map`}
-                  src={mapMode === 'route' ? routeEmbedUrl : hotelPinUrl}
+                  src={activeFullMapUrl}
+                  loading="eager"
                   referrerPolicy="no-referrer-when-downgrade"
                   allowFullScreen
+                  onLoad={() => setFullLoaded(true)}
                 />
               </div>
 
