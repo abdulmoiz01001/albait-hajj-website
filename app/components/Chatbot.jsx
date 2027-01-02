@@ -11,6 +11,17 @@ const REQUEST_TIMEOUT_MS = 90000;
 const FALLBACK_ERROR_MESSAGE =
   'Sorry, the assistant is not available right now. Please contact us on WhatsApp.';
 
+const quickPrompts = [
+  ...packages.map((pkg) => ({
+    label: pkg.code,
+    prompt: `Tell me about package ${pkg.code} (${pkg.name})`,
+  })),
+  { label: 'Prices', prompt: 'What are the room prices and sharing options?' },
+  { label: 'Hotels', prompt: 'Which hotels are included and how far are they?' },
+  { label: 'Inclusions', prompt: 'What services are included in the packages?' },
+  { label: 'Contact', prompt: 'How can I contact the team to book?' },
+];
+
 function getOrCreateSessionId() {
   try {
     const existing = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
@@ -33,7 +44,7 @@ export default function Chatbot() {
   const [messages, setMessages] = useState([
     {
       who: 'bot',
-      text: 'السلام علیکم!\nمیں البیت گیسٹس کا پیکج اسسٹنٹ ہوں۔ آپ کس حج پیکج کی تفصیل جاننا چاہتے ہیں؟ نیچے کسی پیکج کو منتخب کریں۔',
+      text: 'Assalamu Alaikum! I am the Al Bait Guests Hajj Assistant.\nAsk me about Hajj 2027 packages, hotels, dates, or pricing, or tap a quick topic below.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -122,7 +133,7 @@ export default function Chatbot() {
         type="button"
         className="chat-launch"
         onClick={() => setShow((prev) => !prev)}
-        aria-label={show ? 'Close Urdu package assistant' : 'Open Urdu package assistant'}
+        aria-label={show ? 'Close Hajj package assistant' : 'Open Hajj package assistant'}
         aria-expanded={show}
       >
         {show ? <X size={22} /> : <MessageCircle size={22} />}
@@ -132,12 +143,12 @@ export default function Chatbot() {
         <div
           className="chat-panel"
           role="dialog"
-          aria-label="Urdu Hajj Packages Assistant"
+          aria-label="Al Bait Hajj Assistant"
         >
           <div className="chat-head">
             <div>
-              <b>Hajj Packages Assistant</b>
-              <small dir="rtl">اردو میں پیکج کی معلومات</small>
+              <b>Al Bait Hajj Assistant</b>
+              <small>Packages, hotels &amp; pricing help</small>
             </div>
             <button
               type="button"
@@ -164,7 +175,7 @@ export default function Chatbot() {
                     rel="noreferrer"
                     className="chat-wa-link"
                   >
-                    WhatsApp Support →
+                    Chat on WhatsApp →
                   </a>
                 )}
               </div>
@@ -181,33 +192,19 @@ export default function Chatbot() {
                 <span />
               </div>
             )}
+          </div>
 
-            <div className="chat-options">
-              {packages.map((pkg) => (
-                <button
-                  key={pkg.code}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => send(pkg.code)}
-                >
-                  {pkg.code} — {pkg.name} کی تفصیل
-                </button>
-              ))}
+          <div className="chat-options" aria-label="Quick questions">
+            {quickPrompts.map((item) => (
               <button
+                key={item.label}
                 type="button"
                 disabled={loading}
-                onClick={() => send('price')}
+                onClick={() => send(item.prompt)}
               >
-                قیمت اور روم کی معلومات
+                {item.label}
               </button>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => send('contact')}
-              >
-                رابطہ کیسے کریں؟
-              </button>
-            </div>
+            ))}
           </div>
 
           <form
@@ -220,9 +217,8 @@ export default function Chatbot() {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="اپنا سوال لکھیں…"
-              dir="rtl"
-              aria-label="Ask a question in Urdu or enter a package code"
+              placeholder="Ask about packages, hotels, prices…"
+              aria-label="Type your question"
             />
             <button
               type="submit"
