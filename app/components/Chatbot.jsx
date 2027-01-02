@@ -1,8 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MessageCircle, X, Send } from 'lucide-react';
-import { packages, PHONE_DISPLAY, urduScripts } from '../data/siteData';
+import { getWhatsAppUrl, packages } from '../data/siteData';
+
+const CHAT_ENDPOINT =
+  'https://vmn8n-machine-cah7d5daaeatbwdz.eastasia-01.azurewebsites.net/webhook/60379920-310a-443c-80a3-49ab78a2cd40/chat';
+const SESSION_STORAGE_KEY = 'albait-n8n-chat-session-id';
+const REQUEST_TIMEOUT_MS = 90000;
+const FALLBACK_ERROR_MESSAGE =
+  'Sorry, the assistant is not available right now. Please contact us on WhatsApp.';
+
+function getOrCreateSessionId() {
+  try {
+    const existing = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (existing) return existing;
+  } catch {
+    // Ignore sessionStorage read errors
+  }
+
+  const id = crypto.randomUUID();
+  try {
+    window.sessionStorage.setItem(SESSION_STORAGE_KEY, id);
+  } catch {
+    // Ignore sessionStorage write errors
+  }
+  return id;
+}
 
 export default function Chatbot() {
   const [show, setShow] = useState(false);
@@ -13,33 +37,83 @@ export default function Chatbot() {
     },
   ]);
   const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const reply = (text) => {
-    const normalized = text.toLowerCase();
-    const matchedPkg = packages.find((item) =>
-      normalized.includes(item.code.toLowerCase())
-    );
-    if (matchedPkg) return urduScripts[matchedPkg.code];
-    if (normalized.includes('price') || normalized.includes('قیمت')) {
-      return 'قیمت فی کس سعودی ریال میں ہے اور فلائٹس شامل نہیں۔ ڈبل، ٹرپل یا کواڈ روم کے حساب سے قیمت بدلتی ہے۔ درست دستیابی اور تازہ قیمت کے لیے براہِ کرم واٹس ایپ پر رابطہ کریں۔';
-    }
-    if (normalized.includes('flight') || normalized.includes('فلائٹ')) {
-      return 'پیکج کی دکھائی گئی قیمت میں فلائٹس شامل نہیں ہیں۔ کچھ پیکجز میں گروپ فلائٹس کی دستیابی درج ہے۔ روانگی کے شہر اور فلائٹ کی تفصیل کے لیے Brother Yasser سے رابطہ کریں۔';
-    }
-    if (normalized.includes('contact') || normalized.includes('رابطہ')) {
-      return `آپ Brother Yasser سے واٹس ایپ پر رابطہ کر سکتے ہیں: ${PHONE_DISPLAY}۔`;
-    }
-    return 'جی ضرور۔ آپ B3300، B3400، B5200، A5500، B1410 یا B1610 میں سے پیکج کوڈ لکھیں، میں اس کی اردو میں تفصیل بتا دوں گا۔ مزید تصدیق کے لیے Brother Yasser سے واٹس ایپ پر رابطہ کریں۔';
-  };
+  const sessionIdRef = useRef(null);
+  const abortRef = useRef(null);
+  const bodyRef = useRef(null);
 
-  const send = (text) => {
-    if (!text.trim()) return;
-    setMessages((prev) => [
-      ...prev,
-      { who: 'user', text },
-      { who: 'bot', text: reply(text) },
-    ]);
+  useEffect(() => {
+    sessionIdRef.current = getOrCreateSessionId();
+    return () => {
+      if (abortRef.current) abortRef.current.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (show && bodyRef.current) {
+      bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+    }
+  }, [show, messages, loading]);
+
+  const send = async (rawText) => {
+    const text = rawText.trim();
+    if (!text || loading) return;
+
+    if (!sessionIdRef.current) {
+      sessionIdRef.current = getOrCreateSessionId();
+    }
+
+    setMessages((prev) => [...prev, { who: 'user', text }]);
     setInput('');
+    setLoading(true);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(CHAT_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'sendMessage',
+          sessionId: sessionIdRef.current,
+          chatInput: text,
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const cleanedOutput = (typeof data?.output === 'string' ? data.output : '')
+        .replace(/\*\*/g, '')
+        .trim();
+
+      if (!cleanedOutput) {
+        throw new Error('Empty output');
+      }
+
+      setMessages((prev) => [...prev, { who: 'bot', text: cleanedOutput }]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          who: 'bot',
+          text: FALLBACK_ERROR_MESSAGE,
+          isError: true,
+        },
+      ]);
+    } finally {
+      clearTimeout(timeoutId);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+      setLoading(false);
+    }
   };
 
   return (
@@ -75,35 +149,62 @@ export default function Chatbot() {
             </button>
           </div>
 
-          <div className="chat-body">
-            <div className="bubble" dir="rtl">
-              یہ خودکار معلوماتی اسسٹنٹ ہے۔ کوئی AI یا بیرونی API استعمال نہیں ہوتی۔
-            </div>
-
+          <div className="chat-body" ref={bodyRef}>
             {messages.map((message, index) => (
               <div
                 key={index}
                 className={`bubble ${message.who === 'user' ? 'user' : ''}`}
-                dir={message.who === 'bot' ? 'rtl' : 'auto'}
+                dir={message.isError ? 'ltr' : 'auto'}
               >
                 {message.text}
+                {message.isError && (
+                  <a
+                    href={getWhatsAppUrl()}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="chat-wa-link"
+                  >
+                    WhatsApp Support →
+                  </a>
+                )}
               </div>
             ))}
+
+            {loading && (
+              <div
+                className="bubble chat-typing"
+                aria-live="polite"
+                aria-label="Assistant is typing"
+              >
+                <span />
+                <span />
+                <span />
+              </div>
+            )}
 
             <div className="chat-options">
               {packages.map((pkg) => (
                 <button
                   key={pkg.code}
                   type="button"
+                  disabled={loading}
                   onClick={() => send(pkg.code)}
                 >
                   {pkg.code} — {pkg.name} کی تفصیل
                 </button>
               ))}
-              <button type="button" onClick={() => send('price')}>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => send('price')}
+              >
                 قیمت اور روم کی معلومات
               </button>
-              <button type="button" onClick={() => send('contact')}>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => send('contact')}
+              >
                 رابطہ کیسے کریں؟
               </button>
             </div>
@@ -123,7 +224,11 @@ export default function Chatbot() {
               dir="rtl"
               aria-label="Ask a question in Urdu or enter a package code"
             />
-            <button type="submit" aria-label="Send message">
+            <button
+              type="submit"
+              aria-label="Send message"
+              disabled={loading}
+            >
               <Send size={16} />
             </button>
           </form>
